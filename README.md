@@ -19,9 +19,9 @@ Led distributed engineering teams of up to **11 developers** across European dev
 
 - **Technical Leadership & Delivery:** Engineering Leadership, System Design, Distributed Systems, Team Mentoring, Agile/Scrum, Sprint Planning, Story Mapping, L3 Production Support
 - **Backend:** Java, Spring Boot 3, Spring Framework 6, Spring Cloud, Quarkus, Node.js, REST, GraphQL, Microservices, Golang
-- **Messaging & Data:** Kafka, RabbitMQ, Redis, Cassandra, MySQL, PostgreSQL, SQL, NoSQL
+- **Messaging & Data:** Elasticsearch, PostgreSQL, RabbitMQ, Redis, Kafka, Cassandra, MySQL, SQL, NoSQL
 - **Cloud & DevOps:** Docker, Kubernetes, OpenShift, GCP, AWS, Azure, Oracle Cloud, Linux, CI/CD, Prometheus, Grafana, monitoring, logging, telemetry
-- **Frontend & Mobile:** Angular, JavaScript, TypeScript, jQuery, HTML5, CSS3, PHP, Android
+- **Frontend & Mobile:** Angular, JavaScript, TypeScript, jQuery, HTML5, CSS3, Bootstrap, PHP, Android
 - **AI-Assisted Engineering:** Cursor, Claude Sonnet, OpenAI GPT, Grok (xAI) API, natural-language-to-SQL, LLM prompt engineering, AI-assisted defect triage, repository-aware code analysis
 
 **PROFESSIONAL EXPERIENCE**
