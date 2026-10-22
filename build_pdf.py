@@ -14,6 +14,8 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
+from soffice_shim import soffice_path
+
 ACCENT = RGBColor(0x1A, 0x3A, 0x52)
 ACCENT_HEX = '1A3A52'
 GREY = RGBColor(0x5C, 0x63, 0x6A)
@@ -34,6 +36,11 @@ ONE_PAGE = True
 # and because "now Harman" is the alumnus signal on any Harman-group application.
 # Override with --page2-anchor when a particular CV wants a different split.
 PAGE2_ANCHOR = 'ONLYOFFICE'
+# Bottom-align the tail of page 2 (Ben, 2026-10-22: "put education and languages at the end of
+# the second page"): extra space before this section heading pushes it and everything after it
+# down to the foot of the page. fine_tune_margins.py --bottom-align <SECTION> sizes the gap.
+BOTTOM_ALIGN_FROM = None
+BOTTOM_ALIGN_SPACE_PT = 0.0
 MARGIN_TOP_ONE_PAGE = Inches(0.16)
 MARGIN_BOTTOM_ONE_PAGE = Inches(0.20)
 
@@ -88,9 +95,10 @@ README_NAME = 'README-OLD.md'
 HANDS_ON_README = 'README.md'
 HANDS_ON_OUTPUT = 'Beniamin-Levin-CV-hands-on.pdf'
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SOFFICE = '/Applications/LibreOffice.app/Contents/MacOS/soffice'
+SOFFICE = soffice_path()  # Dock-hidden LibreOffice, see soffice_shim.py
 INLINE_MARKUP_RE = re.compile(
-    r'\[([^\]]+)\]\(([^)]+)\)|\*\*(.+?)\*\*|\bikite\.fyi\b|https?://[^\s),;]+'
+    r'\[([^\]]+)\]\(([^)]+)\)|\*\*(.+?)\*\*|\bikite\.fyi\b'
+    r'|\bfixedyet\.benlevin\.fyi\b|\bgithub\.com/beniamin-levin/fixedyet\b|https?://[^\s),;]+'
 )
 
 
@@ -102,12 +110,14 @@ def tokenize_inline_markup(text):
             parts.append(('text', text[pos:match.start()], False))
         token = match.group(0)
         if token.startswith('['):
-            url = match.group(2)
-            parts.append(('link', url, url, False))
+            # [label](url) shows the label (2026-10-22: the FixedYet project title links to its demo)
+            parts.append(('link', match.group(1), match.group(2), False))
         elif token.startswith('**'):
             parts.append(('text', match.group(3), True))
         elif token == 'ikite.fyi':
             parts.append(('link', 'ikite.fyi', 'https://ikite.fyi', False))
+        elif token in ('fixedyet.benlevin.fyi', 'github.com/beniamin-levin/fixedyet'):
+            parts.append(('link', token, 'https://' + token, False))
         elif token.startswith('http'):
             url = token.rstrip('.,;')
             parts.append(('link', url, url, False))
@@ -399,14 +409,18 @@ def parse_readme(path):
                     if is_section_title_text(nxt) or heading_level(nxt)[0]:
                         break
                     if is_bullet_line(nxt) and not nxt.startswith('**'):
-                        bullets.append(parse_bullet_segments(nxt))
+                        # A bullet after a trailing title belongs to that title: an earlier role
+                        # at the same company with its own bullets (Netcracker's Senior years,
+                        # 2026-10-19, Avital's CV review).
+                        target = trailing[-1]['bullets'] if trailing else bullets
+                        target.append(parse_bullet_segments(nxt))
                         j += 1
                         continue
                     if is_italic_line(nxt):
                         if bullets:
                             # Italic lines after the bullets render after them, in order. Until
                             # 2026-10-07 a later italic line silently replaced the subtitle.
-                            trailing.append(strip_md_italic(nxt))
+                            trailing.append({'title': strip_md_italic(nxt), 'bullets': []})
                         elif role is None:
                             role = strip_md_italic(nxt)
                         else:
@@ -695,6 +709,8 @@ class CvBuilder:
         if page_break_before:
             p.paragraph_format.page_break_before = True
         self.set_space(p, 7, 3)
+        if BOTTOM_ALIGN_FROM and title.upper() == BOTTOM_ALIGN_FROM and BOTTOM_ALIGN_SPACE_PT > 0:
+            p.paragraph_format.space_before = Pt(7 + BOTTOM_ALIGN_SPACE_PT)
         r = p.add_run(title.upper())
         style_run(
             r,
@@ -717,17 +733,23 @@ class CvBuilder:
         # a plain run printed the asterisks literally (SQLink, 2026-10-07).
         self.append_rich_text(p, rest, self.font_body, color=BLACK)
 
-    def dated_line(self, title, dates, title_font=None, date_bold=True, page_break_before=False):
+    def dated_line(self, title, dates, title_font=None, date_bold=True, page_break_before=False, inline_role=None):
         if title_font is None:
             title_font = self.font_job
         p = self.doc.add_paragraph()
         if page_break_before:
             p.paragraph_format.page_break_before = True
         self.set_space(p, 3.5, 0)
+        # a job heading never ends a page alone - it travels with its first bullet (2026-10-21,
+        # Automattic: "Netcracker, Nizhny Novgorod" sat at the foot of page 1, its bullet on page 2)
+        p.paragraph_format.keep_with_next = True
         p.paragraph_format.tab_stops.add_tab_stop(
             Inches(self.content_w_in), WD_TAB_ALIGNMENT.RIGHT
         )
         self.append_rich_text(p, title, title_font, bold=True, color=BLACK)
+        if inline_role:
+            style_run(p.add_run(' | '), FONT_BODY, size=title_font, color=GREY)
+            style_run(p.add_run(inline_role), FONT_BODY, size=self.font_role, italic=True, color=ACCENT)
         if dates:
             rd = p.add_run('\t' + dates)
             style_run(
@@ -739,8 +761,11 @@ class CvBuilder:
             )
 
     def job(self, company, role, dates, subtitle=None, page_break_before=False):
+        # `**Company | Title<TAB>dates**`: a single-role employer carries its title on the
+        # company line, saving a line per job (Ben, 2026-10-19).
+        company, _, inline_role = company.partition(' | ')
         self.dated_line(
-            company, dates, page_break_before=page_break_before
+            company, dates, page_break_before=page_break_before, inline_role=inline_role or None
         )
         if role:
             self.title_line(role, ACCENT)
@@ -752,6 +777,7 @@ class CvBuilder:
         company's (2026-10-07): bracketed dates can be stored as part of the title."""
         p = self.doc.add_paragraph()
         self.set_space(p, before, 1.2)
+        p.paragraph_format.keep_with_next = True
         title, _, dates = text.partition('\t')
         r = p.add_run(title.strip())
         style_run(r, FONT_BODY, size=self.font_role, italic=True, color=color)
@@ -793,9 +819,9 @@ class CvBuilder:
         r = p.add_run(text)
         style_run(r, FONT_BODY, size=self.font_subhead, bold=True, color=ACCENT)
 
-    def para(self, text, after=1.5):
+    def para(self, text, after=1.5, before=0):
         p = self.align_body(self.doc.add_paragraph())
-        self.set_space(p, 0, after)
+        self.set_space(p, before, after)
         self.append_rich_text(p, text, self.font_body, bold=False, color=BLACK)
 
     def contact_details_line(self, parts, linkedin=None, links=()):
@@ -813,8 +839,13 @@ class CvBuilder:
             return '@' in part or part.startswith('+') or part.replace(' ', '').replace('-', '').isdigit()
 
         reach = [(part, f'mailto:{part}' if '@' in part else None) for part in parts if is_contact(part)]
-        reach += ([linkedin] if linkedin else []) + list(links)
         status = [(part, None) for part in parts if not is_contact(part)]
+        # Since 2026-10-19 the status items are short ("Israeli citizen", plus "Haifa" for jobs in the
+        # north since 2026-10-20), which Ben wants right after the phone on the same line; the second
+        # line is kept for longer status text.
+        if status and sum(len(s[0]) for s in status) <= 30:
+            reach, status = reach + status, []
+        reach += ([linkedin] if linkedin else []) + list(links)
         for line_no, line in enumerate(line for line in (reach, status) if line):
             if line_no:
                 p.add_run().add_break()
@@ -887,15 +918,22 @@ class CvBuilder:
         )
         for section in data['sections']:
             title_upper = section['title'].upper()
-            page_break = title_upper == FREELANCE_SECTION.upper() and not ONE_PAGE
-            self.section(section['title'], page_break_before=page_break)
+            page_break = not ONE_PAGE and (
+                title_upper == FREELANCE_SECTION.upper()
+                # --page2-anchor may name a SECTION too (2026-10-22, Ben: PERSONAL PROJECTS on page 2)
+                or (not has_freelance and title_upper == PAGE2_ANCHOR)
+            )
 
             if title_upper == 'PROFESSIONAL SUMMARY':
+                # No heading or rule since 2026-10-19 (Ben): the summary sits straight
+                # under the contact lines and the saved space goes to the content.
                 paras = [b for b in section['blocks'] if b['type'] == 'para']
                 for idx, block in enumerate(paras):
                     after = 0 if idx == len(paras) - 1 else 5
-                    self.para(block['text'], after=after)
+                    self.para(block['text'], after=after, before=7 if idx == 0 else 0)
                 continue
+
+            self.section(section['title'], page_break_before=page_break)
 
             if title_upper in SKILLS_SECTIONS:
                 for block in section['blocks']:
@@ -934,11 +972,14 @@ class CvBuilder:
                     # A dated trailing line is a title, an undated one a note. A dated title right
                     # above the next company's heading makes poppler read both dates as one column,
                     # after both titles - which is why Netcracker's two titles sit above its bullets.
-                    for line in block.get('trailing', ()):
+                    for item in block.get('trailing', ()):
+                        line = item['title']
                         if '\t' in line:
                             self.title_line(line, ACCENT, before=2)
                         else:
                             self.title_line(line, GREY, before=1.5)
+                        for segments in item['bullets']:
+                            self.bullet(segments)
                 continue
 
             if title_upper in EDUCATION_SECTIONS:
@@ -1003,11 +1044,36 @@ def pdf_page_count(pdf_path):
     raise RuntimeError(f'Could not determine page count for {pdf_path}')
 
 
+def hyphen_breaks(pdf_path):
+    """Compound words split at their hyphen across a line end ("repository-" / "aware").
+    Line-joining ATS parsers glue the halves into "repositoryaware" and the keyword is lost
+    (independent CV review, 2026-10-19), so reword or reorder until this comes back empty."""
+    text = subprocess.run(['pdftotext', '-layout', pdf_path, '-'], capture_output=True, text=True).stdout
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return [
+        f"{a.split()[-1]}{b.lstrip('•').split()[0]}"
+        for a, b in zip(lines, lines[1:])
+        if re.search(r'[A-Za-z]-$', a) and b.lstrip('•').split()
+    ]
+
+
+def warn_hyphen_breaks(pdf_path):
+    for word in hyphen_breaks(pdf_path):
+        print(f'WARN hyphen break at a line end: {word} - reword or reorder so it wraps whole')
+
+
 def section_starts_on_page_2(pdf_path, marker):
     if pdf_page_count(pdf_path) != 2:
         return False
     page1 = page_text(pdf_path, 1).lower()
     page2 = page_text(pdf_path, 2).lower()
+    if marker.upper() in SECTION_TITLES:
+        # A section heading sits on a line of its own, so match whole lines: the same words
+        # inside a sentence are not the heading (2026-10-22: the summary's "personal projects
+        # FixedYet ..." put the anchor phrase on page 1 and sank the build to the font floor).
+        def heading_lines(text):
+            return {line.strip() for line in text.splitlines()}
+        return marker not in heading_lines(page1) and marker in heading_lines(page2)
     if marker in page1:
         return False
     return marker in page2
@@ -1146,6 +1212,7 @@ def generate_pdf(
         f'line_spacing={best_line_spacing:.3f}, bottom_margin={MARGIN_BOTTOM.inches:.2f}in'
         f'{", one-page" if ONE_PAGE else ""})'
     )
+    warn_hyphen_breaks(out_pdf)
 
 
 def main():

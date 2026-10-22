@@ -10,8 +10,10 @@ import tempfile
 from docx import Document
 from docx.shared import Pt, Inches
 
+from soffice_shim import soffice_path
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SOFFICE = '/Applications/LibreOffice.app/Contents/MacOS/soffice'
+SOFFICE = soffice_path()  # Dock-hidden LibreOffice, see soffice_shim.py
 FONT_BODY = 'Avenir Next'
 FONT_SIZE = 11.0
 
