@@ -749,7 +749,7 @@ class CvBuilder:
         self.append_rich_text(p, title, title_font, bold=True, color=BLACK)
         if inline_role:
             style_run(p.add_run(' | '), FONT_BODY, size=title_font, color=GREY)
-            style_run(p.add_run(inline_role), FONT_BODY, size=self.font_role, italic=True, color=ACCENT)
+            style_run(p.add_run(inline_role), FONT_BODY, size=title_font, bold=True, color=ACCENT)
         if dates:
             rd = p.add_run('\t' + dates)
             style_run(
@@ -1047,13 +1047,14 @@ def pdf_page_count(pdf_path):
 def hyphen_breaks(pdf_path):
     """Compound words split at their hyphen across a line end ("repository-" / "aware").
     Line-joining ATS parsers glue the halves into "repositoryaware" and the keyword is lost
-    (independent CV review, 2026-10-19), so reword or reorder until this comes back empty."""
+    (independent CV review, 2026-10-19), so reword or reorder until this comes back empty.
+    Number ranges count too: "5–" / "6 operators" split at the en dash (2026-10-22)."""
     text = subprocess.run(['pdftotext', '-layout', pdf_path, '-'], capture_output=True, text=True).stdout
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return [
         f"{a.split()[-1]}{b.lstrip('•').split()[0]}"
         for a, b in zip(lines, lines[1:])
-        if re.search(r'[A-Za-z]-$', a) and b.lstrip('•').split()
+        if re.search(r'[A-Za-z0-9][-–]$', a) and b.lstrip('•').split()
     ]
 
 
