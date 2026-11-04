@@ -6,7 +6,7 @@ benlevin0213@gmail.com | Israeli citizen
 
 [linkedin.com/in/beniaminlevin](https://www.linkedin.com/in/beniaminlevin/)
 
-[github.com/beniamin-levin](https://github.com/beniamin-levin)
+[gitlab.com/beniamin-levin](https://gitlab.com/beniamin-levin)
 
 **PROFESSIONAL SUMMARY**
 
@@ -19,7 +19,7 @@ Delivery record: hired **9 engineers**, 5 later promoted; incoming defects down 
 - **Leadership, Architecture & Delivery:** **Engineering Leadership**, **People Management**, Hiring & Interviewing, Performance Reviews, Team Mentoring, Code Review; System Design, **Distributed Systems**, Microservices Architecture, Event-Driven Architecture, OOP, Design Patterns, SOLID Principles; L3 Production Support, Performance Tuning, Release Management, Agile/Scrum, Kanban, Sprint Planning, Jira, Story Mapping, Root-Cause Analysis
 - **Backend:** **Java**, Java EE, **Spring Boot 3**, Spring Framework 6, Spring MVC, Spring Data JPA, Spring Security, Spring Cloud (Gateway, Config), Hibernate, jOOQ, Tomcat, JUnit, Mockito, Maven, Gradle, Quarkus; Multithreading & Concurrency; **Microservices**; Go (Golang), Node.js, Python
 - **APIs & Security:** REST, OpenAPI/Swagger, gRPC, GraphQL; OAuth, OpenID Connect, JWT, Keycloak, RBAC
-- **Messaging & Data:** **Kafka**, RabbitMQ; Redis, Elasticsearch, NoSQL, Cassandra; SQL, PL/SQL, Stored Procedures, PostgreSQL, Oracle, MySQL
+- **Messaging & Data:** **Kafka**, RabbitMQ; Redis, Elasticsearch, NoSQL, Cassandra; SQL, PL/SQL, Stored Procedures, PostgreSQL, Oracle, MySQL, MongoDB
 - **Cloud & DevOps:** **AWS**, GCP, Azure, Oracle Cloud; **Kubernetes**, Docker, Helm, OpenShift, Terraform; **CI/CD**, Git, Jenkins, GitLab, Argo CD; Observability, Prometheus, Grafana, JMX, JFR; Linux, Bash, systemd, Nginx
 - **AI-Assisted Engineering:** Claude Code, Cursor; LLM Prompt Engineering, Agent Skill Design, RAG-Grounded Agents, MCP Agent Tooling; Repository-Aware Code Analysis, AI-Assisted Defect Triage; LLMs (Claude, GPT, Gemini, Kimi)
 - **Frontend:** JavaScript, TypeScript; React, Angular, RxJS; HTML5, CSS3
@@ -64,7 +64,7 @@ Delivery record: hired **9 engineers**, 5 later promoted; incoming defects down 
 - Results: reproduced 11–13 issues of a 15-issue SWE-bench Verified subset per run at ~$0.03 of model cost each and gave correct verdicts on 8 of 10 recent live GitHub issues.
 - How it works: NVIDIA Nemotron on Nebius Token Factory writes pytest reproductions, Docker isolates each run, and deterministic rules, not the model, decide the verdict: fixed, open, or not reproduced.
 - Stack: Python 3.12, asyncio, FastAPI, Pydantic, Docker, MCP server; 1,700+ pytest tests.
-- Code at github.com/beniamin-levin/fixedyet; live at fixedyet.benlevin.fyi.
+- Code at gitlab.com/beniamin-levin/fixedyet; live at fixedyet.benlevin.fyi.
 
 **ikite.fyi	Feb 2023 – Present**
 

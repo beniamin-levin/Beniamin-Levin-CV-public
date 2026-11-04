@@ -98,7 +98,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SOFFICE = soffice_path()  # Dock-hidden LibreOffice, see soffice_shim.py
 INLINE_MARKUP_RE = re.compile(
     r'\[([^\]]+)\]\(([^)]+)\)|\*\*(.+?)\*\*|\bikite\.fyi\b'
-    r'|\bfixedyet\.benlevin\.fyi\b|\bgithub\.com/beniamin-levin/fixedyet\b|https?://[^\s),;]+'
+    r'|\bfixedyet\.benlevin\.fyi\b|\bgit(?:hub|lab)\.com/beniamin-levin/fixedyet\b|https?://[^\s),;]+'
 )
 
 
@@ -116,7 +116,7 @@ def tokenize_inline_markup(text):
             parts.append(('text', match.group(3), True))
         elif token == 'ikite.fyi':
             parts.append(('link', 'ikite.fyi', 'https://ikite.fyi', False))
-        elif token in ('fixedyet.benlevin.fyi', 'github.com/beniamin-levin/fixedyet'):
+        elif token in ('fixedyet.benlevin.fyi', 'github.com/beniamin-levin/fixedyet', 'gitlab.com/beniamin-levin/fixedyet'):
             parts.append(('link', token, 'https://' + token, False))
         elif token.startswith('http'):
             url = token.rstrip('.,;')
