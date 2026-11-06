@@ -71,6 +71,7 @@ Delivery record: hired **9 engineers**, 5 later promoted; incoming defects down 
 
 - Designed, built, and operate a production wind-monitoring web app hosted on Oracle Cloud (OCI), covering live wind readings from multiple stations, time-series charts, beach cameras, and a secured admin settings page; originally built in PHP (2023) and fully rewritten in Go in 2026.
 - Implemented scheduled collectors that poll Windguru and local Israeli station feeds every minute into MySQL and push real-time wind and storm alerts through Telegram and browser notifications with per-user thresholds; added forecast jobs including Hebrew AI report ingestion with English translation and daily Windguru model forecasts.
+- Added live rain and storm alerts from radar and satellite data: it tracks rain-cell motion across consecutive radar images, projects it forward, and alerts through Telegram before rain reaches the beach; replayed over a month against a rain gauge ~2 km away, it warned of 7 of 10 rain spells a median of ~40 minutes ahead, and it self-tunes after each storm.
 - Own end-to-end delivery: schema migrations, Docker-based local/dev setup, systemd timers/cron for background jobs, and ongoing production hosting.
 
 **[FixedYet](https://fixedyet.benlevin.fyi/) (Nebius x NVIDIA Global AI Hackathon entry)	Sep 2026 – Present | Personal project**

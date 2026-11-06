@@ -68,8 +68,9 @@ Delivery record: hired **9 engineers**, 5 later promoted; incoming defects down 
 
 **ikite.fyi	Feb 2023 – Present**
 
-- Designed, built, and operate a production wind-monitoring app on Oracle Cloud (OCI) with live station readings, historical charts, beach cameras, and wind and storm alerts; rewrote it from PHP (2023) to Go in 2026.
+- Designed, built, and operate a production wind-monitoring app on Oracle Cloud (OCI) with live station readings, historical charts, beach cameras, and wind, rain, and storm alerts; rewrote it from PHP (2023) to Go in 2026.
 - Built Go collectors that ingest Windguru and Israeli station data into MySQL every minute and send wind and storm alerts through Telegram and browser notifications; run them on systemd timers, with a Docker-based dev setup.
+- Added live rain and storm alerts from radar and satellite data: it tracks rain-cell motion across consecutive radar images, projects it forward, and alerts through Telegram before rain reaches the beach; replayed over a month against a rain gauge ~2 km away, it warned of 7 of 10 rain spells a median of ~40 minutes ahead, and it self-tunes after each storm.
 
 **EDUCATION**
 
