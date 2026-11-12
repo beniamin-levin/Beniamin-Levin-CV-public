@@ -1,38 +1,37 @@
 **BENIAMIN LEVIN**
 
-**Senior Backend Engineer | Java / Spring Boot | Kafka | Kubernetes | Distributed Systems | AI-Assisted Engineering**
+**Senior Backend Engineer | Java & Spring Boot | Distributed Systems | Kafka | Kubernetes**
 
 benlevin0213@gmail.com | Israeli citizen
 
 [linkedin.com/in/beniaminlevin](https://www.linkedin.com/in/beniaminlevin/)
 
-[gitlab.com/beniamin-levin](https://gitlab.com/beniamin-levin)
+[github.com/beniamin-levin](https://github.com/beniamin-levin)
 
 **PROFESSIONAL SUMMARY**
 
-Senior backend engineer and tech lead designing, building, and operating high-availability distributed systems. As Lead Software Engineer at Netcracker for 9 years, owned technical design and delivery of **13 microservices** (**Java**, **Spring Boot**, **Kafka**, **Kubernetes** on AWS, GCP, Azure) handling **~3,500 events a second**. Coded REST APIs for sales orders, product characteristics, and customers; resolved production JVM issues, reduced incoming defects **~75%**, and wrote the agent skill behind an AI triage agent adopted by **40 teams**, taking triage from **~2h to ~30min**. Used Claude Code and Cursor daily. Independent projects: ikite.fyi, a production Go service, and FixedYet, a Python AI agent for GitHub bug reports.
+Hands-on senior backend engineer specializing in **Java**, **Spring Boot**, and event-driven **distributed systems**. At Netcracker, designed, built, and operated **13 microservices** (**Kafka**, **Kubernetes** on AWS, GCP, Azure) handling **~3,500 events a second** under a 99.99% availability SLA, coding ~80% of the time. Developed REST APIs, resolved production JVM issues, cut incoming defects **~75%**, and wrote the agent skill behind an AI triage agent adopted by **40 teams**, cutting triage from **~2h to ~30min**. Independent projects: ikite.fyi, a production Go service, and FixedYet, a Python AI agent for GitHub bug reports.
 
-**CORE COMPETENCIES & TECHNICAL SKILLS**
+**CORE TECHNICAL SKILLS**
 
 - **Backend:** **Java**, Java EE, **Spring Boot 3**, Spring Framework 6, Spring MVC, Spring Data JPA, Spring Security, Spring Cloud (Gateway, Config), Hibernate, jOOQ, Tomcat, JUnit, Mockito, Maven, Gradle, Quarkus; Multithreading & Concurrency; **Microservices**; Go (Golang), Node.js, Python
 - **Architecture & Engineering Practice:** System Design, **Distributed Systems**, Microservices Architecture, Event-Driven Architecture, OOP, Design Patterns, SOLID Principles; Team Mentoring, Code Review; Performance Tuning, Root-Cause Analysis; L3 Production Support, Release Management, Agile/Scrum, Jira
 - **APIs & Security:** REST, OpenAPI/Swagger, gRPC, GraphQL; OAuth, OpenID Connect, JWT, Keycloak, RBAC
 - **Messaging & Data:** **Kafka**, RabbitMQ; Redis, Elasticsearch, NoSQL, Cassandra; SQL, PL/SQL, Stored Procedures, PostgreSQL, Oracle, MySQL, MongoDB
 - **Cloud & DevOps:** **AWS**, GCP, Azure, Oracle Cloud; **Kubernetes**, Docker, Helm, OpenShift, Terraform; **CI/CD**, Git, Jenkins, GitLab, Argo CD; Observability, Prometheus, Grafana, JMX, JFR; Linux, Bash, systemd, Nginx
-- **AI-Assisted Engineering:** Claude Code, Cursor; LLM Prompt Engineering, Agent Skill Design, RAG-Grounded Agents, MCP Agent Tooling; Repository-Aware Code Analysis, AI-Assisted Defect Triage; LLMs (Claude, GPT, Gemini, Kimi)
-- **Frontend:** JavaScript, TypeScript; React, Angular, RxJS; HTML5, CSS3
-- **Earlier:** WebLogic, GWT; C#, ASP.NET; PHP, Laravel, WordPress, WooCommerce; SOAP, XML; jQuery, Bootstrap; Android
+- **AI-Assisted Development:** Claude Code, Cursor; RAG, MCP, AI agents
+- **Frontend (secondary):** TypeScript, Angular, React
 
 **PROFESSIONAL EXPERIENCE**
 
 **Netcracker Technology, Ra'anana | Lead Software Engineer	Jul 2017 – Sep 2026**
 
-- Owned technical design, delivery, and production support for **13 OSS/BSS microservices** (order entry, CPQ, product catalog, customer information management) on Java/Spring, Quarkus, Node.js, Kafka/RabbitMQ, PostgreSQL/Oracle, Cassandra, Redis, and Elasticsearch on Kubernetes, handling **~3,500 events a second** under a 99.99% availability SLA.
-- Coded REST APIs for sales orders, product characteristics, and customers, and Angular order-entry UI features and fixes, including faster page loads; maintained the team's Jenkins and GitLab CI pipelines.
+- Owned technical design, implementation, delivery, and production operation of **13 microservices** for telecom order management, product catalog, CPQ, and customer data on Java/Spring Boot, Quarkus, Kafka/RabbitMQ, PostgreSQL/Oracle, Cassandra, Redis, and Elasticsearch on Kubernetes, handling **~3,500 events a second** under a 99.99% availability SLA.
+- Coded ~80% of the time while leading up to 11 engineers across Europe and India, guiding system design, code reviews, and production incident resolution.
 - Diagnosed and resolved production JVM issues: a classloading deadlock in TELUS's CPQ quotation engine and full-GC pauses on Change Ownership screens; also backported the Kubernetes 1.26 HPA autoscaling configuration to CPQ 22.3.
-- Wrote the agent skill behind the Order Capture triage agent on Claude, Kimi, and GPT, grounded via MCP tools (Jira, GitLab, Jenkins) and RAG over docs and past tickets. Adopted by 40 teams on 1,000+ tickets a month, the agent shortened average triage from **~2 hours to ~30 minutes** (an estimated ~1,500 engineer-hours saved a month).
+- Developed REST APIs for sales orders, product characteristics, and customers, plus Angular order-entry UI features; maintained the team's Jenkins and GitLab CI pipelines.
 - Decreased incoming Order Capture defects **~75% over two years** (from ~40 to ~10 a month) by fixing recurring defects at their root cause and tightening code reviews and CI/CD validation.
-- Led a team of up to 11 engineers across Europe and India while coding ~80% of the time, guiding design, code quality, and incident resolution; hired **9 engineers**, 4 later promoted to Technical Lead and 1 to Senior Software Engineer.
+- Wrote the agent skill behind the Order Capture defect-triage agent on Claude, Kimi, and GPT, grounded via MCP tools (Jira, GitLab, Jenkins) and RAG over docs and past tickets; adopted by 40 teams on 1,000+ tickets a month, it shortened average triage from **~2 hours to ~30 minutes** (an estimated ~1,500 engineer-hours saved a month).
 - Turned new product requirements into technical designs and delivered releases for **5–6 telecom operators a year**, including end-to-end order entry for Telenet's BSS transformation and the Rakuten and Vodafone Hungary launches.
 - Resolved **~2,000 L3 tickets** for 30+ operators (Telefónica/O2 UK, TELUS, Nuuday, Charter) typically in 1–3 days, using Python scripts to parse service logs and query Oracle and PostgreSQL data.
 - Lowered unit-test creation time **~40%** by rolling out Cursor for AI-assisted development in the team's Java/Spring and Angular/React code, with repository-aware workflows for coding, refactoring, code analysis, and test generation.
@@ -60,8 +59,7 @@ Senior backend engineer and tech lead designing, building, and operating high-av
 
 - Built an autonomous AI agent that validates GitHub bug reports: it reproduces the failure, compares the reported release with current code, verifies fixes and backports, and opens draft PRs; its fixes and backports led to four upstream PRs, including Black (42k stars), Pydantic, and RDFLib (merged).
 - Results: reproduced 11–13 issues of a 15-issue SWE-bench Verified subset per run at ~$0.03 of model cost each and gave correct verdicts on 8 of 10 recent live GitHub issues.
-- How it works: NVIDIA Nemotron on Nebius Token Factory writes pytest reproductions, Docker isolates each run, and deterministic rules, not the model, decide the verdict: fixed, open, or not reproduced.
-- Stack: Python 3.12, asyncio, FastAPI, Pydantic, Docker, MCP server; 1,700+ pytest tests.
+- Engineered an asynchronous Python 3.12 backend (asyncio, FastAPI, Pydantic, MCP server): NVIDIA Nemotron on Nebius Token Factory writes pytest reproductions, Docker isolates each run, and deterministic rules, not the model, decide the verdict (fixed, open, or not reproduced); 1,700+ pytest tests.
 - Code at gitlab.com/beniamin-levin/fixedyet; live at fixedyet.benlevin.fyi.
 
 **ikite.fyi	Feb 2023 – Present**

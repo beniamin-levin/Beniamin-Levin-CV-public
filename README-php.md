@@ -6,7 +6,7 @@ benlevin0213@gmail.com | Israeli citizen
 
 [linkedin.com/in/beniaminlevin](https://www.linkedin.com/in/beniaminlevin/)
 
-[gitlab.com/beniamin-levin](https://gitlab.com/beniamin-levin)
+[github.com/beniamin-levin](https://github.com/beniamin-levin)
 
 **PROFESSIONAL SUMMARY**
 
