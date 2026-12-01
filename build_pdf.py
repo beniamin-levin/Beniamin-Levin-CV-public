@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate styled A4 CV PDF from README.md via LibreOffice."""
 import argparse
+import json
+import atexit
 import os
 import re
 import shutil
@@ -523,6 +525,22 @@ def filter_cv_data(data, exclude_paragraphs=(), exclude_sections=()):
     return filtered
 
 
+# Orphan-line repair (2026-11-10). build_pack.py may put a hair of letter-spacing on single paragraphs so a
+# last line of one or two words is pulled up, or a third word is pushed down to it, without rewording the
+# text. CV_TRACKING_JSON names a JSON file {paragraph key: twentieths of a point}; at most +-0.3pt.
+TRACKING = {}
+_tracking_file = os.environ.get('CV_TRACKING_JSON')
+if _tracking_file and os.path.exists(_tracking_file):
+    with open(_tracking_file, encoding='utf-8') as _f:
+        TRACKING = {k: max(-6, min(6, int(v))) for k, v in json.load(_f).items()}
+
+
+def para_key(text):
+    """A paragraph's key: the last 60 letters and digits of its text, markup ignored."""
+    text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text).replace('*', '')
+    return re.sub(r'[^a-z0-9]+', '', text.lower())[-60:]
+
+
 def scaled_pt(base, scale):
     return Pt(base * scale)
 
@@ -677,14 +695,14 @@ class CvBuilder:
         paragraph._p.append(hyperlink)
 
     def append_rich_text(
-        self, paragraph, text, font_size, bold=False, color=BLACK, font_name=FONT_BODY
+        self, paragraph, text, font_size, bold=False, color=BLACK, font_name=FONT_BODY, tracking=None
     ):
         for kind, *payload in tokenize_inline_markup(text):
             if kind == 'text':
                 content, span_bold = payload
                 r = paragraph.add_run(content)
                 style_run(
-                    r, font_name, size=font_size, bold=bold or span_bold, color=color
+                    r, font_name, size=font_size, bold=bold or span_bold, color=color, tracking=tracking
                 )
             else:
                 display, url, span_bold = payload
@@ -731,7 +749,7 @@ class CvBuilder:
         style_run(r, FONT_BODY, size=self.font_body, bold=True, color=ACCENT)
         # Rich text, so a tailored CV can bold a key skill inside the list (**Java**);
         # a plain run printed the asterisks literally (SQLink, 2026-10-07).
-        self.append_rich_text(p, rest, self.font_body, color=BLACK)
+        self.append_rich_text(p, rest, self.font_body, color=BLACK, tracking=TRACKING.get(para_key(rest)))
 
     def dated_line(self, title, dates, title_font=None, date_bold=True, page_break_before=False, inline_role=None):
         if title_font is None:
@@ -798,8 +816,9 @@ class CvBuilder:
         p.paragraph_format.tab_stops.add_tab_stop(Inches(0.18))
         mark = p.add_run('\u2022\t')
         style_run(mark, FONT_BODY, size=self.font_body, color=BLACK)
+        tracking = TRACKING.get(para_key(''.join(t for t, _ in segments)))
         for text, bold in segments:
-            self.append_rich_text(p, text, self.font_body, bold=bold, color=BLACK)
+            self.append_rich_text(p, text, self.font_body, bold=bold, color=BLACK, tracking=tracking)
 
     def edu(self, inst, dates, detail):
         self.dated_line(inst, dates, title_font=self.font_edu, date_bold=True)
@@ -822,14 +841,19 @@ class CvBuilder:
     def para(self, text, after=1.5, before=0):
         p = self.align_body(self.doc.add_paragraph())
         self.set_space(p, before, after)
-        self.append_rich_text(p, text, self.font_body, bold=False, color=BLACK)
+        self.append_rich_text(p, text, self.font_body, bold=False, color=BLACK, tracking=TRACKING.get(para_key(text)))
 
     def contact_details_line(self, parts, linkedin=None, links=()):
         """Centered contact block: email, phone and links on the first line; location and status on the second."""
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         self.set_space(p, 0, 5)
-        sep = '  |  '
+        # A contact line that wraps (it can, once "Haifa" is in it at a large scale) leaves a one-word last
+        # line. build_pack.py then asks for it under the key '__contact__': single-space separators first,
+        # then a hair of negative letter-spacing on top (2026-11-10).
+        squeeze = TRACKING.get('__contact__')
+        sep = ' | ' if squeeze else '  |  '
+        tight = squeeze if squeeze and squeeze < -2 else None
 
         # Since 2026-10-07 the header also carries citizenship, work arrangement and
         # availability, which no longer fit on one line with the phone. Ways to reach
@@ -852,14 +876,14 @@ class CvBuilder:
             for idx, (display, url) in enumerate(line):
                 if idx:
                     r = p.add_run(sep)
-                    style_run(r, FONT_BODY, size=self.font_contact, color=GREY)
+                    style_run(r, FONT_BODY, size=self.font_contact, color=GREY, tracking=tight)
                 if url:
                     self.append_hyperlink(
                         p, display, url, self.font_contact, bold=False, color=ACCENT
                     )
                 else:
                     r = p.add_run(display)
-                    style_run(r, FONT_BODY, size=self.font_contact, color=GREY)
+                    style_run(r, FONT_BODY, size=self.font_contact, color=GREY, tracking=tight)
 
     def build_from_data(self, data, phone):
         # LibreOffice carries these into the PDF's Author/Title; the python-docx default
@@ -1000,6 +1024,17 @@ class CvBuilder:
                         self.para(block['text'], after=0)
 
 
+_PROFILE = None
+
+
+def _profile_dir():
+    global _PROFILE
+    if _PROFILE is None:
+        _PROFILE = tempfile.mkdtemp(prefix='soffice-profile-')
+        atexit.register(shutil.rmtree, _PROFILE, ignore_errors=True)
+    return _PROFILE
+
+
 def convert_docx_to_pdf(docx_path, pdf_path):
     outdir = os.path.dirname(pdf_path)
     # LibreOffice allows one headless instance per user profile. A second
@@ -1008,14 +1043,16 @@ def convert_docx_to_pdf(docx_path, pdf_path):
     # created -- which is what two parallel build_pack.py runs looked like on
     # 2026-09-17. Give every conversion a throwaway profile so they cannot
     # collide.
-    with tempfile.TemporaryDirectory(prefix='soffice-profile-') as profile:
-        subprocess.run(
-            [SOFFICE,
-             '-env:UserInstallation=file://' + profile,
-             '--headless', '--convert-to', 'pdf', '--outdir', outdir, docx_path],
-            check=True,
-            capture_output=True,
-        )
+    # One profile per PROCESS, not per conversion (2026-11-10): a build converts ~30 times in a row,
+    # and creating a fresh profile each time was most of every conversion. Parallel builds are other
+    # processes with their own profile, so they still cannot collide.
+    subprocess.run(
+        [SOFFICE,
+         '-env:UserInstallation=file://' + _profile_dir(),
+         '--headless', '--convert-to', 'pdf', '--outdir', outdir, docx_path],
+        check=True,
+        capture_output=True,
+    )
     generated = os.path.join(outdir, os.path.splitext(os.path.basename(docx_path))[0] + '.pdf')
     if generated != pdf_path:
         shutil.move(generated, pdf_path)
@@ -1110,12 +1147,19 @@ def build_trial(data, phone, tmp_dir, tag, scale, line_spacing):
     return pdf_path
 
 
+# Binary-search depth of the layout search. 14 and 12 steps resolved the scale to 0.00003 and the spacing to
+# 0.00004, far past anything visible, at one LibreOffice conversion per step; 10 and 8 give 0.0005 and 0.0007
+# (a 10pt body moves by 0.005pt) and save eight conversions a build (2026-11-10).
+SCALE_STEPS = 10
+SPACING_STEPS = 8
+
+
 def find_best_layout(data, phone, tmp_dir, exclude_freelance=False):
     scale_hi = 1.35 if exclude_freelance else 1.15
     lo, hi = (0.70, 1.35) if ONE_PAGE else (0.84, scale_hi)
     best_scale = lo
     found = False
-    for i in range(14):
+    for i in range(SCALE_STEPS):
         mid = (lo + hi) / 2
         pdf_path = build_trial(data, phone, tmp_dir, f'scale-{i}', mid, LINE_SPACING)
         if layout_ok(pdf_path, exclude_freelance=exclude_freelance):
@@ -1141,7 +1185,7 @@ def find_best_layout(data, phone, tmp_dir, exclude_freelance=False):
         else (max(0.96, LINE_SPACING - 0.06), LINE_SPACING + 0.06)
     )
     best_line_spacing = LINE_SPACING
-    for i in range(12):
+    for i in range(SPACING_STEPS):
         mid = (lo + hi) / 2
         pdf_path = build_trial(
             data, phone, tmp_dir, f'ls-{i}', best_scale, mid

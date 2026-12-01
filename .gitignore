@@ -71,3 +71,5 @@ il-job-application-tracker.md
 # built by custom-cv-generation-skill.md step 9.2. The phone-bearing
 # Beniamin-Levin-CV.pdf above stays ignored.
 !Beniamin-Levin-CV-public.pdf
+skills/.ats_probe_cache.json
+skills/.search_api.env

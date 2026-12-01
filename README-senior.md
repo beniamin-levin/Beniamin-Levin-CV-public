@@ -10,7 +10,7 @@ benlevin0213@gmail.com | Israeli citizen
 
 **PROFESSIONAL SUMMARY**
 
-Hands-on senior backend engineer specializing in **Java**, **Spring Boot**, and event-driven **distributed systems**. At Netcracker, designed, built, and operated **13 microservices** (**Kafka**, **Kubernetes** on AWS, GCP, Azure) handling **~3,500 events a second** under a 99.99% availability SLA, coding ~80% of the time. Developed REST APIs, resolved production JVM issues, cut incoming defects **~75%**, and wrote the agent skill behind an AI triage agent adopted by **40 teams**, cutting triage from **~2h to ~30min**. Independent projects: ikite.fyi, a production Go service, and FixedYet, a Python AI agent for GitHub bug reports.
+Hands-on senior backend engineer specializing in **Java**, **Spring Boot**, and event-driven **distributed systems**. At Netcracker, designed, built, and operated **13 microservices** (**Kafka**, **Kubernetes** on AWS, GCP, Azure) handling **~17,000 events a second** under a 99.99% availability SLA, coding ~80% of the time. Developed REST APIs, resolved production JVM issues, cut incoming defects **~75%**, and wrote the agent skill behind an AI triage agent adopted by **40 teams**, cutting triage from **~2h to ~30min**. Independent projects: ikite.fyi, a production Go service, and FixedYet, a Python AI agent for GitHub bug reports.
 
 **CORE TECHNICAL SKILLS**
 
@@ -26,7 +26,7 @@ Hands-on senior backend engineer specializing in **Java**, **Spring Boot**, and 
 
 **Netcracker Technology, Ra'anana | Lead Software Engineer	Jul 2017 – Sep 2026**
 
-- Owned technical design, implementation, delivery, and production operation of **13 microservices** for telecom order management, product catalog, CPQ, and customer data on Java/Spring Boot, Quarkus, Kafka/RabbitMQ, PostgreSQL/Oracle, Cassandra, Redis, and Elasticsearch on Kubernetes, handling **~3,500 events a second** under a 99.99% availability SLA.
+- Owned technical design, implementation, delivery, and production operation of **13 microservices** for telecom order management, product catalog, CPQ, and customer data on Java/Spring Boot, Quarkus, Kafka/RabbitMQ, PostgreSQL/Oracle, Cassandra, Redis, and Elasticsearch on Kubernetes, handling **~17,000 events a second** under a 99.99% availability SLA.
 - Coded ~80% of the time while leading up to 11 engineers across Europe and India, guiding system design, code reviews, and production incident resolution.
 - Diagnosed and resolved production JVM issues: a classloading deadlock in TELUS's CPQ quotation engine and full-GC pauses on Change Ownership screens; also backported the Kubernetes 1.26 HPA autoscaling configuration to CPQ 22.3.
 - Developed REST APIs for sales orders, product characteristics, and customers, plus Angular order-entry UI features; maintained the team's Jenkins and GitLab CI pipelines.
